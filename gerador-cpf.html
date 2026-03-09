@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador e Validador de CPF</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 18px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .result-box {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-box.success {
+            border-left-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .result-box.error {
+            border-left-color: #f44336;
+            background: #fef5f5;
+        }
+
+        .result-icon {
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        .result-text {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .result-box.success .result-text {
+            color: #4caf50;
+        }
+
+        .result-box.error .result-text {
+            color: #f44336;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #1565c0;
+        }
+
+        .info-box h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #0d47a1;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+
+        .formatted-cpf {
+            font-size: 16px;
+            font-weight: bold;
+            color: #667eea;
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎫 CPF Generator</h1>
+        <p class="subtitle">Gere e valide CPFs</p>
+
+        <!-- Seção de Geração -->
+        <div class="section">
+            <h2>Gerar CPF</h2>
+            <div class="form-group">
+                <label for="cpfGerado">CPF Gerado:</label>
+                <input type="text" id="cpfGerado" readonly>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="gerarCPF()">Gerar Novo</button>
+                <button class="btn-secondary" onclick="copiarCPF()">Copiar</button>
+            </div>
+            <div id="resultadoGeracao" class="result-box"></div>
+        </div>
+
+        <!-- Seção de Validação -->
+        <div class="section">
+            <h2>Validar CPF</h2>
+            <div class="form-group">
+                <label for="cpfValidar">Digite o CPF para validar:</label>
+                <input type="text" id="cpfValidar" placeholder="000.000.000-00 ou 00000000000">
+            </div>
+            <button class="btn-primary" style="width: 100%;" onclick="validarCPF()">Validar</button>
+            <div id="resultadoValidacao" class="result-box"></div>
+        </div>
+
+        <!-- Informações -->
+        <div class="info-box">
+            <h3>📋 Critérios de Validação</h3>
+            <ul>
+                <li>✓ Deve conter 11 dígitos numéricos</li>
+                <li>✓ Não pode ter todos os dígitos iguais</li>
+                <li>✓ Os 2 últimos dígitos são verificadores calculados por algoritmo</li>
+                <li>✓ Algoritmo: Multiplica dígitos por pesos e aplica módulo 11</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Função para calcular o primeiro dígito verificador
+        function calcularPrimeiroDigito(cpf) {
+            let soma = 0;
+            for (let i = 0; i < 9; i++) {
+                soma += parseInt(cpf[i]) * (10 - i);
+            }
+            let resto = soma % 11;
+            return resto < 2 ? 0 : 11 - resto;
+        }
+
+        // Função para calcular o segundo dígito verificador
+        function calcularSegundoDigito(cpf) {
+            let soma = 0;
+            for (let i = 0; i < 10; i++) {
+                soma += parseInt(cpf[i]) * (11 - i);
+            }
+            let resto = soma % 11;
+            return resto < 2 ? 0 : 11 - resto;
+        }
+
+        // Função para validar CPF
+        function validarCPF(cpf) {
+            // Remove caracteres especiais
+            cpf = cpf.replace(/\D/g, '');
+
+            // Verifica se tem 11 dígitos
+            if (cpf.length !== 11) {
+                return false;
+            }
+
+            // Verifica se todos os dígitos são iguais
+            if (/^(\d)\1{10}$/.test(cpf)) {
+                return false;
+            }
+
+            // Calcula os dígitos verificadores
+            const primeiroDigito = calcularPrimeiroDigito(cpf);
+            const segundoDigito = calcularSegundoDigito(cpf);
+
+            // Valida os dígitos verificadores
+            return (
+                parseInt(cpf[9]) === primeiroDigito &&
+                parseInt(cpf[10]) === segundoDigito
+            );
+        }
+
+        // Função para formatar CPF
+        function formatarCPF(cpf) {
+            cpf = cpf.replace(/\D/g, '');
+            return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+        }
+
+        // Função para gerar CPF válido
+        function gerarCPF() {
+            let cpf = '';
+
+            // Gera os 9 primeiros dígitos aleatoriamente
+            for (let i = 0; i < 9; i++) {
+                cpf += Math.floor(Math.random() * 10);
+            }
+
+            // Calcula o primeiro dígito verificador
+            const primeiroDigito = calcularPrimeiroDigito(cpf);
+            cpf += primeiroDigito;
+
+            // Calcula o segundo dígito verificador
+            const segundoDigito = calcularSegundoDigito(cpf);
+            cpf += segundoDigito;
+
+            // Formata e exibe o CPF
+            const cpfFormatado = formatarCPF(cpf);
+            document.getElementById('cpfGerado').value = cpfFormatado;
+
+            // Exibe mensagem de sucesso
+            const resultado = document.getElementById('resultadoGeracao');
+            resultado.className = 'result-box show success';
+            resultado.innerHTML = `
+                <div style="display: flex; align-items: center;">
+                    <span class="result-icon">✓</span>
+                    <span class="result-text">CPF válido gerado com sucesso!</span>
+                </div>
+            `;
+        }
+
+        // Função para copiar CPF
+        function copiarCPF() {
+            const cpf = document.getElementById('cpfGerado').value;
+            if (cpf) {
+                navigator.clipboard.writeText(cpf).then(() => {
+                    const resultado = document.getElementById('resultadoGeracao');
+                    resultado.className = 'result-box show success';
+                    resultado.innerHTML = `
+                        <div style="display: flex; align-items: center;">
+                            <span class="result-icon">📋</span>
+                            <span class="result-text">CPF copiado para a área de transferência!</span>
+                        </div>
+                    `;
+                    setTimeout(() => {
+                        resultado.classList.remove('show');
+                    }, 2000);
+                });
+            }
+        }
+
+        // Função para validar CPF do input
+        function validarCPF() {
+            const cpfInput = document.getElementById('cpfValidar').value;
+            const resultado = document.getElementById('resultadoValidacao');
+
+            if (!cpfInput.trim()) {
+                resultado.className = 'result-box show error';
+                resultado.innerHTML = `
+                    <div style="display: flex; align-items: center;">
+                        <span class="result-icon">⚠️</span>
+                        <span class="result-text">Digite um CPF para validar!</span>
+                    </div>
+                `;
+                return;
+            }
+
+            if (validarCPF(cpfInput)) {
+                const cpfFormatado = formatarCPF(cpfInput);
+                resultado.className = 'result-box show success';
+                resultado.innerHTML = `
+                    <div style="display: flex; align-items: center;">
+                        <span class="result-icon">✓</span>
+                        <span class="result-text"><strong>CPF Válido!</strong></span>
+                    </div>
+                    <div class="formatted-cpf">${cpfFormatado}</div>
+                `;
+            } else {
+                resultado.className = 'result-box show error';
+                resultado.innerHTML = `
+                    <div style="display: flex; align-items: center;">
+                        <span class="result-icon">✗</span>
+                        <span class="result-text"><strong>CPF Inválido!</strong></span>
+                    </div>
+                `;
+            }
+        }
+
+        // Permite validar ao pressionar Enter
+        document.getElementById('cpfValidar').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                validarCPF();
+            }
+        });
+
+        // Gera um CPF ao carregar a página
+        window.addEventListener('load', function() {
+            gerarCPF();
+        });
+    </script>
+</body>
+</html>
